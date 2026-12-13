@@ -1,0 +1,26 @@
+{
+  "median": {
+    "pm2_5": 37.3,
+    "pm10": 61.7,
+    "carbon_monoxide": 638.0,
+    "nitrogen_dioxide": 22.7,
+    "sulphur_dioxide": 10.7,
+    "ozone": 68.0
+  },
+  "mean": {
+    "pm2_5": 47.259320778348,
+    "pm10": 75.7122273643695,
+    "carbon_monoxide": 946.5737719941349,
+    "nitrogen_dioxide": 33.8100577346041,
+    "sulphur_dioxide": 13.615786137585532,
+    "ozone": 80.49836571358749
+  },
+  "std": {
+    "pm2_5": 35.4831331931422,
+    "pm10": 52.819653731309586,
+    "carbon_monoxide": 919.4481579207609,
+    "nitrogen_dioxide": 32.05447781281484,
+    "sulphur_dioxide": 11.30941758556635,
+    "ozone": 58.41603943806192
+  }
+}
