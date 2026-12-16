@@ -1,0 +1,7 @@
+{
+  "n_features": 16,
+  "seq_len": 24,
+  "hidden_size": 64,
+  "num_layers": 2,
+  "dropout": 0.2
+}
