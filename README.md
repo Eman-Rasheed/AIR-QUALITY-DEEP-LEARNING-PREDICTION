@@ -1,143 +1,133 @@
 # Air Quality Deep Learning Prediction
 
 Next-hour PM2.5 prediction for Lahore, Islamabad, Rawalpindi, Sialkot and Karachi
-with an LSTM (PyTorch) and MLflow.
+with an LSTM (PyTorch) and MLflow experiment tracking.
 
-## Data preparation (Member 1)
+**Final result (test split):** MAE 2.630 µg/m³, RMSE 4.583 µg/m³, R² 0.981, lower
+error than both the persistence baseline and the Project 2 linear regression.
+
+## Quick start (works on any laptop)
+
+Requirements: Python 3.10 to 3.13 and Git. Clone into a **short folder path** (for
+example `C:\aq`), because long paths break the PyTorch install on Windows. Then, from
+the project root (the folder containing `requirements.txt`):
 
 ```
-python -m venv .venv
-.venv\Scripts\activate          # Windows   (Linux/Mac: source .venv/bin/activate)
+python -m venv C:\aqenv
+C:\aqenv\Scripts\Activate.ps1          # Linux/Mac: source <env>/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 python -m src.data.prepare
 python -m pytest -q
+python -m src.model                     # should print torch.Size([4, 1])
+python -m src.evaluate --checkpoint checkpoints/selected.pt
 ```
 
-Use the prepared data:
+The last command reproduces the final test results from the saved model and needs no
+MLflow history. Always run `python -m src...` from the project root.
+
+## Project structure
+
+| Path | Description |
+|---|---|
+| `src/data/` | Data preparation and sequences (Member 1) |
+| `src/model.py`, `src/train.py` | LSTM model and training with MLflow logging (Member 2) |
+| `src/run_experiments.py`, `src/evaluate.py` | Experiments and final evaluation (Member 3) |
+| `checkpoints/selected.pt` | Final selected model |
+| `data/processed/scaler.json` | Scaler for converting predictions back to µg/m³ |
+| `reports/` | Plots, comparison report and MLflow screenshots |
+| `docs/DATASET.md` | Dataset columns, decisions and handover notes |
+| `docs/EXPERIMENTS.md` | MLflow screenshots and experiment evidence |
+
+## Data (Member 1)
+
+Each sample is the previous 24 hours with 16 features, and the target is the PM2.5 of
+the next hour. The data is split chronologically into train (130,778 samples),
+validation (21,300) and test (38,090). The scaler is fitted on training data only. See
+`docs/DATASET.md` for details.
+
+## Model and training (Member 2)
+
+An LSTM reads 24 hours of features, shape `(batch, 24, 16)`, and outputs the
+standardised next-hour PM2.5, shape `(batch, 1)`. Training uses Adam (learning rate
+0.001), MSE loss, batch size 256, gradient clipping 1.0, early stopping with patience
+5, and seed 42. The best epoch by validation loss is saved. The test split is never
+used during training. Every run is logged to the MLflow experiment `air-quality-lstm`.
+
+```
+python -m src.train --run-name baseline-lstm     # train one model
+mlflow ui                                        # dashboard at http://127.0.0.1:5000
+```
+
+Every training run overwrites `checkpoints/best.pt`, so use `checkpoints/selected.pt`
+for the final model:
 
 ```python
-from src.data.sequences import load_split
-
-X_train, y_train, meta_train = load_split("train")   # X: (samples, 24, 16)
+from src.model import load_checkpoint
+model, config = load_checkpoint("checkpoints/selected.pt")
 ```
 
-Member 2 – Deep Learning Model Development & Training
+## Experiments and evaluation (Member 3)
 
-1. Overview
+`python -m src.run_experiments` trains nine models, changing one setting at a time from
+the baseline (hidden size 64, 2 layers, dropout 0.2, learning rate 0.001), with 15
+epochs per run (about two hours on a laptop CPU). Validation results, sorted by RMSE:
 
-Member 2 is responsible for developing and training the Long Short-Term Memory (LSTM) deep learning model for next-hour PM2.5 prediction.
+| Run | Changed setting | Val MAE | Val RMSE |
+|---|---|---|---|
+| `exp-hidden-128` | hidden size 128 | **3.003** | **5.218** |
+| `exp-lr-2e-3` | learning rate 0.002 | 3.088 | 5.305 |
+| `exp-dropout-0.1` | dropout 0.1 | 3.155 | 5.408 |
+| `exp-baseline` | none | 3.206 | 5.468 |
+| `exp-layers-1` | 1 LSTM layer | 3.150 | 5.472 |
+| `exp-layers-3` | 3 LSTM layers | 3.222 | 5.525 |
+| `exp-lr-5e-4` | learning rate 0.0005 | 3.392 | 5.701 |
+| `exp-hidden-32` | hidden size 32 | 3.408 | 5.812 |
+| `exp-dropout-0.3` | dropout 0.3 | 3.443 | 5.859 |
 
-The model is implemented using PyTorch and uses the prepared dataset provided by Member 1.
+**Selected model:** `exp-hidden-128` (hidden size 128, 2 layers, dropout 0.2, learning
+rate 0.001), chosen by validation RMSE only. A larger hidden size and a higher learning
+rate helped, a smaller hidden size and heavier dropout hurt, and the number of layers
+made little difference. Each setting was run once with one seed, so differences of
+about 0.1 may be noise. MLflow screenshots are in `docs/EXPERIMENTS.md`.
 
-2. Model Architecture
+`python -m src.evaluate` tests the selected model once on the test split and writes the
+plots and report to `reports/` (`--checkpoint checkpoints/selected.pt` works without
+MLflow history).
 
-An LSTM (Long Short-Term Memory) neural network is used to learn temporal patterns from the previous 24 hours of air quality and related features to predict the next-hour PM2.5 concentration.
+### Test results and comparison with Project 2
 
-Model specifications:
+Same test period and metrics for all models (µg/m³):
 
-- Architecture: LSTM
-- Framework: PyTorch
-- Input shape: (batch_size, 24, 16)
-- Sequence length: 24 hours
-- Number of input features: 16
-- Hidden size: 64
-- Number of LSTM layers: 2
-- Dropout: 0.2
-- Output shape: (batch_size, 1)
-- Output: Next-hour PM2.5 prediction
+| Model | MAE | MSE | RMSE | R² |
+|---|---|---|---|---|
+| Persistence (last value) | 4.420 | 51.84 | 7.200 | - |
+| Project 2 Linear Regression | 3.350 | 33.06 | 5.750 | 0.970 |
+| **Project 3 LSTM** | **2.630** | **21.01** | **4.583** | **0.981** |
 
-3. Training Configuration
+![Actual vs predicted PM2.5](reports/actual_vs_predicted.png)
 
-The model is trained using the following configuration:
+The LSTM beats the Project 2 linear regression on every metric: MAE is about 21% lower,
+RMSE about 20% lower and MSE about 36% lower. The gain probably comes from using the
+full 24-hour history and non-linear patterns, which was not tested separately. R² is
+high for every model because PM2.5 changes slowly from hour to hour. The test error is
+lower than the validation error because the test period varies less, not because of
+leakage, since the test split was used only once.
 
-Parameter| Configuration
-Optimizer| Adam
-Learning rate| 0.001
-Loss function| Mean Squared Error (MSE)
-Framework| PyTorch
-Input sequence| Previous 24 hours
-Target| Next-hour PM2.5
+## API, integration and deployment (Member 4)
 
-The model is trained using the training dataset and evaluated on the validation dataset after each epoch.
+TODO: Member 4 adds the API usage, the deployed web app link, deployment steps, test
+results and known limitations here.
 
-The best-performing model checkpoint is saved based on validation performance.
+For Member 4: load the model with `load_checkpoint("checkpoints/selected.pt")`. The
+input is `(batch, 24, 16)` with features in the order of `src/data/config.py`, and the
+output is standardised PM2.5, converted back with `inverse_target` and
+`data/processed/scaler.json`. `make_inference_window` in `src/data/preprocessing.py`
+builds a model input from recent history. Use the CPU-only PyTorch build when deploying.
 
-4. Training and Validation
+## Known limitations
 
-The training script ("src/train.py") performs the following operations:
-
-1. Loads the prepared training and validation datasets.
-2. Initializes the LSTM model.
-3. Performs forward propagation.
-4. Calculates prediction loss using MSE.
-5. Updates model weights using the Adam optimizer.
-6. Evaluates validation performance after each epoch.
-7. Saves the best model checkpoint.
-
-Early stopping is used to prevent unnecessary training when validation performance stops improving.
-
-5. MLflow Experiment Tracking
-
-MLflow is used to record the initial training experiment.
-
-Experiment name: "air-quality-lstm"
-
-Run name: "baseline-lstm"
-
-The following artifacts are logged:
-
-- Trained model checkpoint ("best.pt")
-- Model configuration ("config.json")
-- Scaler configuration ("scaler.json")
-- Training parameters and performance metrics
-
-6. Initial Training Results
-
-The initial LSTM model achieved the following validation results:
-
-Metric| Result
-Validation MAE| 3.206
-Validation RMSE| 5.468
-
-These are validation results, not final test-set results. Final evaluation and comparison with the Project 2 baseline are performed separately.
-
-7. Project Files
-
-File| Description
-"src/model.py"| LSTM model architecture
-"src/train.py"| Model training and validation
-"checkpoints/best.pt"| Best trained model checkpoint
-"checkpoints/config.json"| Model configuration
-"mlruns/"| Local MLflow experiment records
-
-8. Running the Model
-
-Run the following commands from the project root directory:
-
-Test the model architecture:
-
-python -m src.model
-
-Train the model:
-
-python -m src.train --run-name baseline-lstm
-
-Open MLflow dashboard:
-
-mlflow ui
-
-Access the dashboard at:
-http://127.0.0.1:5000
-
-9. Deliverables
-
-- PyTorch LSTM model implementation.
-- Model training and validation script.
-- Saved trained model checkpoint.
-- MLflow experiment tracking.
-- Model architecture and training documentation.
-
-Member 2 provides the trained model and its interface to Member 3 for further experimentation and evaluation and to Member 4 for API integration.
-
-
-See `docs/DATASET.md` for columns, decisions and handover notes.
+- Each experiment was run once with one random seed.
+- Islamabad and Rawalpindi have nearly identical data, so they are not independent.
+- MLflow records (`mlruns/`, `mlflow.db`) are local and not in the repository.
+- The model predicts one hour ahead and needs the previous 24 hours as input.
