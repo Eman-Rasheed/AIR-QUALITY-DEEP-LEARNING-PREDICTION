@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: aircast-pakistan
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

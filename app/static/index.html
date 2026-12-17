@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirCast Pakistan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px 'Segoe UI',system-ui,sans-serif;color:#46415f;background:linear-gradient(160deg,#eeebfa,#e8f6f2) fixed}
+header{background:#fff}nav,main{max-width:1500px;margin:auto;padding:8px 16px}nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav b{margin-right:auto;font-size:20px;color:#6d5bb5}
+button,select{border:0;border-radius:9px;padding:8px 15px;background:#fff;color:inherit;font:inherit;cursor:pointer}nav button.on{background:#eeebfa;color:#6d5bb5}.row button.on,.go{background:#6d5bb5;color:#fff}.right{margin-left:auto}
+.g{display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.two{display:grid;grid-template-columns:1fr 2.2fr;gap:12px}.half{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.two,.half{grid-template-columns:1fr}}
+.c{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 4px 14px #6d5bb514;overflow-x:auto}.g .c{margin:0}h3{margin:0 0 10px;font-size:15px}
+.big{font-size:36px;font-weight:700}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid #eee}
+.bar{display:flex;align-items:center;gap:8px;margin:8px 0}.bar span:first-child{width:95px}.bar i{height:9px;border-radius:5px;display:block}
+.heat{display:flex;gap:3px;margin:4px 0;align-items:center}.heat b{width:85px;font-weight:400}.heat i{flex:1;height:18px;border-radius:4px;min-width:4px}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;text-align:center}.node{flex:1;min-width:150px;border:1px solid #eee;border-radius:12px;padding:12px}.node i{display:block;height:8px;border-radius:4px;background:#6d5bb5;margin:6px auto}
+.c{padding:10px 14px;margin:8px 0}.g,.two,.half{gap:8px}.g{margin:8px 0}.big{font-size:28px}h3{margin:0 0 6px}h2{margin:4px 0}p{margin:6px 0}.two svg{max-height:260px}.bar{margin:4px 0}td,th{padding:3px 6px}
+#intro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:16px;overflow:auto;font-family:'Segoe UI',system-ui,sans-serif;color:#46415f;background:radial-gradient(circle at 10% 10%,#dcecee,transparent 40%),radial-gradient(circle at 90% 12%,#e4ddf3,transparent 40%),radial-gradient(circle at 50% 100%,#f8e8ee,transparent 45%),#f6f4fa;transition:opacity .5s}
+#intro h1{font-size:min(6vw,9vh);line-height:1.2;margin:0;max-width:15em}
+#intro .w{display:inline-block;margin:0 .13em;opacity:0;animation:in .45s forwards;animation-delay:var(--d)}
+#intro .col{background:linear-gradient(90deg,#3aaf9f,#8b79c9,#4f8fc4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro .logo{font-size:40px;color:#fff;width:76px;height:76px;line-height:72px;border-radius:22px;background:linear-gradient(135deg,#8b79c9,#3aaf9f)}
+#intro button{padding:13px 32px;border-radius:30px;color:#fff;font-weight:700;background:linear-gradient(90deg,#8b79c9,#5b9bc4)}
+#intro em{position:absolute;width:13px;height:13px;border-radius:50%;opacity:.35;animation:float 5s ease-in-out infinite alternate}
+@keyframes in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes float{to{translate:0 -26px}}
+@media(prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* smoother scrolling, hover and page fade */
+html{scroll-behavior:smooth}body{background:#eef1f7}
+.c,button,rect,.heat i{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease,background-color .2s ease}
+.c:hover{box-shadow:0 8px 24px #6d5bb533}.g .c:hover{transform:translateY(-3px)}
+button:hover{transform:translateY(-2px);filter:brightness(.96);box-shadow:0 5px 14px #6d5bb544}button:active{transform:scale(.97)}
+svg g:hover rect{filter:brightness(1.12);fill-opacity:1}.heat i:hover{transform:scale(1.2)}tr:hover td{background:#f4f2fc}
+.enter{animation:enter .35s ease both}@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#intro em{will-change:transform}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.enter{animation:none}}
+.pulse{animation:pulse .8s ease-in-out infinite;color:#8b86a8}@keyframes pulse{50%{opacity:.1}}
+</style></head><body><header><nav><b>AirCast Pakistan</b><button data-p="dash">Dashboard</button><button data-p="cmp">Compare cities</button><button data-p="model">Model performance</button></nav></header><main id="m"></main>
+<script>
+const C=["Lahore","Islamabad","Rawalpindi","Sialkot","Karachi"],P="#6d5bb5",T="#2e9083",R="#b3261e";
+let page="dash",city="Lahore",A="Lahore",B="Karachi",seq=0;const data={};
+const L=[[9,"Good","#2e9e6b"],[35.4,"Moderate","#d39e00"],[55.4,"Sensitive groups","#e8720c"],[125.4,"Unhealthy","#c62828"],[225.4,"Very unhealthy","#7b3f99"],[1e9,"Hazardous","#6b1020"]];
+const lv=v=>v==null?[0,"No data","#ccc"]:L.find(l=>v<=l[0]);
+const card=(t,b)=>`<div class="c"><h3>${t}</h3>${b}</div>`;
+const stat=(t,v,s,c=P)=>`<div class="c" style="border-top:4px solid ${c}">${t}<div class="big" style="color:${c}">${v}</div>${s}</div>`;
+const bar=(n,v,max,c=P)=>`<div class="bar"><span>${n}</span><i style="width:${(v||0)/(max||1)*55}%;background:${c}"></i>${v??"-"}</div>`;
+const pm=d=>d.history.map(h=>h.pm2_5),vals=d=>pm(d).filter(x=>x!=null),cur=d=>vals(d).at(-1),avg=d=>vals(d).reduce((a,b)=>a+b,0)/vals(d).length;
+const hm=s=>s.slice(11,16),trend=d=>{const x=d.prediction-cur(d);return Math.abs(x)<2?"● Stable":x>0?"▲ Rising":"▼ Falling"};
+function chart(series,next){const n=series[0][0].length+(next==null?0:1),max=Math.max(...series.flatMap(s=>s[0]),next||0,10)*1.1,x=i=>35+i*550/(n-1||1),y=v=>165-v/max*150;
+let s=[0,.5,1].map(f=>`<text x="0" y="${y(max*f)+3}" font-size="10" fill="#999">${Math.round(max*f)}</text><path d="M35 ${y(max*f)}H590" stroke="#eee"/>`).join("");
+series.forEach(([a,c,dash])=>s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash||""}" points="${a.map((v,i)=>v==null?"":x(i)+","+y(v)).join(" ")}"/>`);
+if(next!=null){const a=series[0][0];s+=`<path d="M${x(n-2)} ${y(a.at(-1)??next)}L${x(n-1)} ${y(next)}" stroke="${R}" stroke-width="2.5" stroke-dasharray="4"/><circle cx="${x(n-1)}" cy="${y(next)}" r="5" fill="${R}"/>`}
+return `<svg viewBox="0 0 600 190">${s}<text x="35" y="185" font-size="10" fill="#999">24 hours ago</text><text x="560" y="185" font-size="10" fill="#999">now</text></svg>`}
+function bars(d){const items=[...d.history.map(h=>[h.time,h.pm2_5]),[d.target_time,d.prediction]],max=Math.max(...items.map(i=>i[1]||0),10)*1.2,n=items.length,w=940/n;
+return `<svg viewBox="0 0 960 270">`+items.map(([t,v],i)=>{const x=10+i*w,h=(v||0)/max*200,y=225-h,next=i==n-1,col=lv(v)[2];
+return `<g><title>${hm(t)}: ${v??"no data"} µg/m³, ${lv(v)[1]}</title>${next?`<rect x="${x-3}" y="5" width="${w+4}" height="260" rx="8" fill="#eeebfa"/>`:""}<rect x="${x+3}" y="${y}" width="${w-8}" height="${h}" rx="4" fill="${col}" fill-opacity="${next?1:.75}" ${next?'stroke="#46415f" stroke-width="2" stroke-dasharray="4"':""}/><text x="${x+w/2-1}" y="${y-6}" text-anchor="middle" font-size="${next?15:11}" font-weight="${next?700:400}" fill="#46415f">${v==null?"-":Math.round(v)}</text>${i%3==0||next?`<text x="${x+w/2-1}" y="243" text-anchor="middle" font-size="11" fill="#777">${hm(t)}</text>`:""}${next?`<text x="${x+w/2-1}" y="259" text-anchor="middle" font-size="11" font-weight="700" fill="${P}">Next</text>`:""}</g>`}).join("")+`</svg><div style="font-size:12px">`+L.map(l=>`<span style="color:${l[2]}">■</span> ${l[1]} &nbsp;`).join("")+`<br>Values in µg/m³. The dashed bar is the model’s prediction.</div>`}
+function gauge(v){const pt=(f,r)=>`${100-r*Math.cos(f*Math.PI)} ${100-r*Math.sin(f*Math.PI)}`;
+const f=Math.min(v/250,1);return `<svg viewBox="0 0 200 110" style="max-width:240px;display:block;margin:auto">${L.map((l,i)=>`<path d="M${pt(i/6,80)}A80 80 0 0 1 ${pt((i+1)/6,80)}" fill="none" stroke="${l[2]}" stroke-width="18"/>`).join("")}<path d="M100 100L${pt((L.findIndex(l=>v<=l[0])+.5)/6,62)}" stroke="#46415f" stroke-width="4"/><circle cx="100" cy="100" r="7" fill="#46415f"/></svg>`}
+const pending={};
+function get(c,force,fresh){if(data[c]&&!force)return Promise.resolve(data[c]);
+return pending[c]||=fetch("/api/forecast/"+c+(fresh?"?fresh=true":"")).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.detail);return data[c]=j}).finally(()=>delete pending[c])}
+let checked="",busy=false;
+async function refresh(){if(busy)return;busy=true;++seq;const m=document.getElementById("m");m.innerHTML=skeleton();fit();
+try{C.forEach(c=>delete pending[c]);const wait=new Promise(r=>setTimeout(r,900));await Promise.all(C.map(c=>get(c,true,true)));await wait;
+checked=`<small>Refreshed ${new Date().toLocaleTimeString()}</small>`;try{localStorage.air=JSON.stringify(data)}catch(e){}}
+catch(e){checked=`<small style="color:${R}">Refresh failed. Showing earlier data.</small>`}busy=false;show()}
+function skeleton(){const wait=`<div class="big" style="color:#c9c6da">–</div>`;
+return `<div class="row">${C.map(c=>`<button class="${c==city?"on":""}" onclick="city='${c}';show()">${c}</button>`).join("")}<span class="right pulse" style="font-weight:700;color:#6d5bb5">● Loading data…</span></div>
+<div class="g">${["Predicted","Current","24-hour average","24-hour peak"].map(t=>`<div class="c">${t}${wait}µg/m³</div>`).join("")}</div>
+<div class="two">${card("Air quality level",gauge(0)+wait)}${card("PM2.5 trend and next-hour forecast",`<div style="height:180px"></div>`)}</div>
+${card("Should you go out now?",wait)}<h3>All cities, next-hour forecast</h3><div class="g">${C.map(c=>`<div class="c">${c}<div class="big" id="sk${c}">–</div></div>`).join("")}</div>
+<div class="g">${["Pollutants now","Health advice","Model reliability"].map(t=>card(t,wait)).join("")}</div>`}
+function csv(){const d=data[city],k=Object.keys(d.history[0]),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[k.join(),...d.history.map(h=>k.map(x=>h[x]).join()),`prediction,${d.target_time},${d.prediction}`].join("\n")]));a.download=city+".csv";a.click()}
+function dash(all){const d=all[C.indexOf(city)],v=d.prediction,[,name,col]=lv(v),x=v-cur(d),H=d.history.filter(h=>h.pm2_5!=null),s=[...H].sort((a,b)=>a.pm2_5-b.pm2_5),low=s[0],high=s.at(-1),now=d.history.at(-1),old=Date.now()-new Date(d.data_time+"+05:00")>3*36e5;
+const tips=v<=35.4?["Enjoy outdoor activity.","Normal play is fine.","Keep medicine as usual.","Windows can stay open."]:v<=55.4?["Take it easy on long exercise.","Limit long outdoor play.","Keep your inhaler close.","Ventilate at cleaner hours."]:["Wear a mask and cut outdoor exercise.","Stay indoors this evening.","Keep your inhaler close.","Close windows until levels drop."];
+return `<div class="row">${C.map(c=>`<button class="${c==city?"on":""}" onclick="city='${c}';show()">${c}</button>`).join("")}<span class="right">${old?"Old data":"Live data"}, ${hm(d.data_time)} PKT</span><button onclick="csv()">Download CSV</button><button class="go" onclick="refresh()">Refresh</button>${checked}</div>
+${v>55.4?`<div class="c" style="background:#fdecea;color:${R}"><b>High pollution alert.</b> ${city} is expected to reach ${v} µg/m³ by ${hm(d.target_time)}.</div>`:""}
+<div class="g">${stat("Predicted, "+hm(d.target_time),v,`µg/m³, ${x>=0?"+":""}${x.toFixed(1)} from now`,col)}${stat("Current",cur(d),`${(cur(d)/15).toFixed(1)}× WHO 24-hour limit (15)`)}${stat("24-hour average",avg(d).toFixed(0),lv(avg(d))[1]+" range",T)}${stat("24-hour peak",high.pm2_5,`at ${hm(high.time)}, lowest ${low.pm2_5}`,"#c58a3b")}</div>
+<div class="two">${card("Air quality level",gauge(v)+`<div style="text-align:center;color:${col}"><h2>${name}</h2>Estimate for next hour</div>`)}${card("PM2.5 trend and next-hour forecast",bars(d))}</div>
+${card("Should you go out now?",`<div class="big" style="color:${col}">${v<=35.4?"Yes":v<=55.4?"With care":"No"}</div>Cleanest time in the past day: around ${hm(low.time)}`)}
+<h3>All cities, next-hour forecast</h3><div class="g">${C.map((c,i)=>`<div class="c" style="cursor:pointer;${c==city?"outline:2px solid "+P:""}" onclick="city='${c}';show()">${c}<div class="big" style="color:${lv(all[i].prediction)[2]}">${all[i].prediction}</div>${lv(all[i].prediction)[1]}<br>${trend(all[i])}</div>`).join("")}</div>
+<div class="g">${card("Pollutants now (µg/m³)",[["PM10","pm10",R],["CO","carbon_monoxide",P],["NO₂","nitrogen_dioxide",T],["SO₂","sulphur_dioxide","#c58a3b"],["Ozone","ozone","#3b7fc4"]].map(([n,k,c])=>bar(n,now[k],Math.max(now.pm10,now.carbon_monoxide,now.ozone),c)).join(""))}${card("Health advice",["Everyone","Children and elderly","Asthma patients","At home"].map((g,i)=>`<p><b>${g}</b><br>${tips[i]}</p>`).join(""))}${card("Model reliability",`<table>${[["Model","LSTM (PyTorch)"],["Test MAE","2.630"],["Test RMSE","4.583"],["Test R²","0.981"],["MAE vs Project 2","21% lower"]].map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join("")}</table>`)}</div>`}
+function cmp(all){const D=c=>all[C.indexOf(c)],rank=C.map(c=>({c,...D(c)})).sort((a,b)=>a.prediction-b.prediction),lo=rank[0],hi=rank[4];
+const pick=(k,v)=>`<select onchange="${k}=this.value;show()">${C.map(c=>`<option ${c==v?"selected":""}>${c}</option>`).join("")}</select>`;
+const side=(k,c,col)=>`<div class="c" style="background:${col}14">${pick(k,c)}<div class="big" style="color:${lv(D(c).prediction)[2]}">${D(c).prediction}</div>${lv(D(c).prediction)[1]}, next hour</div>`;
+return `<div class="half">${side("A",A,P)}${side("B",B,T)}</div>
+<div class="g">${stat("Cleanest city",lo.prediction,lo.c,T)}${stat("Most polluted",hi.prediction,hi.c,R)}${stat("Gap between them",(hi.prediction-lo.prediction).toFixed(1),"Next-hour forecast")}</div>
+<div class="half">${card("City ranking",`<table><tr><th>City<th>Now<th>Next<th>Level<th>Trend${rank.map(r=>`<tr><td>${r.c}<td>${cur(r)}<td>${r.prediction}<td>${lv(r.prediction)[1]}<td>${trend(r)[0]}`).join("")}</table>`)}${card("24-hour average",C.map(c=>bar(c,+avg(D(c)).toFixed(0),Math.max(...all.map(avg)))).join(""))}</div>
+${card(`${A} (purple) vs ${B} (teal), last 24 hours`,chart([[pm(D(A)),P],[pm(D(B)),T]]))}
+${card("24-hour pollution heatmap",C.map(c=>`<div class="heat"><b>${c}</b>${pm(D(c)).map(v=>`<i title="${v??"no data"}" style="background:${lv(v)[2]}"></i>`).join("")}</div>`).join("")+L.slice(0,4).map(l=>`<span style="color:${l[2]}">■</span> ${l[1]} `).join(""))}
+${card("Pollutants side by side (µg/m³)",`<table><tr><th>City<th>PM10<th>CO<th>NO₂<th>SO₂<th>Ozone${[A,B].map(c=>{const n=D(c).history.at(-1);return `<tr><td>${c}<td>${n.pm10}<td>${n.carbon_monoxide}<td>${n.nitrogen_dioxide}<td>${n.sulphur_dioxide}<td>${n.ozone}`}).join("")}</table>`)}`}
+function model(all){const b=all[C.indexOf(city)].backtest,lstm=n=>`<div class="node">LSTM layer ${n}<br>128 units<i style="width:90%"></i><i style="width:70%;opacity:.7"></i><i style="width:50%;opacity:.4"></i></div>`;
+return `<div class="g">${stat("Test MAE","2.630","µg/m³, lower is better")}${stat("Test RMSE","4.583","µg/m³",T)}${stat("R²","0.981","Closer to 1 is better",T)}${stat("Improvement","21%","Lower MAE than Project 2","#c58a3b")}</div>
+${card("Inside our model",`<div class="flow"><div class="node">Input<br>24 hours, 16 features<div style="color:${T};letter-spacing:3px">■■■■■■■■<br>■■■■■■■■</div></div>➜${lstm(1)}➜${lstm(2)}➜<div class="node">Output<div class="big" style="color:${R}">PM2.5</div>next hour</div></div>`)}
+${card(`Actual (purple) vs predicted (teal, dashed), ${city}`,b.length?chart([[b.map(x=>x.actual),P],[b.map(x=>x.predicted),T,"6 4"]]):"No data to compare.")}
+<div class="half">${card("Test MAE, lower is better",[["Persistence",4.42],["Project 2 Linear",3.35],["Project 3 LSTM",2.63]].map(r=>bar(r[0],r[1],4.42)).join(""))}${card("9 MLflow experiments",`<table><tr><th>Run<th>Validation RMSE${[["Hidden 128 (selected)",5.218],["LR 0.002",5.305],["Dropout 0.1",5.408],["Baseline",5.468],["1 layer",5.472],["3 layers",5.525],["LR 0.0005",5.701],["Hidden 32",5.812],["Dropout 0.3",5.859]].map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join("")}</table>`)}</div><small>Data: Open-Meteo (CAMS model estimates, not ground sensors).</small>`}
+async function show(force){const n=++seq,m=document.getElementById("m");document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.p==page?"on":"");
+if(C.some(c=>!data[c])){m.innerHTML=page=="dash"?skeleton():card("Loading…","Getting the latest readings.");fit();
+C.forEach(c=>get(c).then(d=>{const e=document.getElementById("sk"+c);if(e)e.textContent=d.prediction}).catch(()=>{}))}
+let h;try{const all=await Promise.all(C.map(c=>get(c,force)));h={dash,cmp,model}[page](all)}catch(e){h=card("Could not load",e.message+' <button class="go" onclick="show(true)">Try again</button>')}if(n==seq){m.innerHTML=h;fit();const key=page+city;if(key!=shown){shown=key;m.classList.remove("enter");void m.offsetWidth;m.classList.add("enter")}}}
+let shown="",timer;
+function fit(){const s=document.body.style;s.zoom=1;if(innerWidth>700)s.zoom=Math.max(.67,Math.min(1,innerHeight/document.body.scrollHeight))}
+onresize=()=>{clearTimeout(timer);timer=setTimeout(fit,150)};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{page=b.dataset.p;show()});
+/* show the last saved readings at once, then update them in the background */
+const save=()=>{try{localStorage.air=JSON.stringify(data)}catch(e){}};
+try{Object.assign(data,JSON.parse(localStorage.air||"{}"))}catch(e){}
+const update=()=>Promise.all(C.map(c=>get(c,true))).then(()=>{save();show()}).catch(()=>{});
+if(C.every(c=>data[c])){show();update()}else show().then(save);
+setInterval(update,6e5);
+const intro=document.createElement("div");intro.id="intro";
+const word=(t,d,c="")=>`<span class="w ${c}" style="--d:${(d*.4).toFixed(2)}s">${t}</span>`;
+intro.innerHTML=["#e06c78,8,70","#8b79c9,88,75","#4f8fc4,7,62","#3aaf9f,93,18","#e8a04c,78,30","#8b79c9,18,28"].map(x=>{const[c,l,t]=x.split(",");return `<em style="background:${c};left:${l}%;top:${t}%"></em>`}).join("")+
+`<div class="w logo" style="--d:.1s">≋</div>${word("AirCast Pakistan",.5,"col")}<h1>${word("Breathe",1,"col")}${word("data.",1.4)}<br>${word("Understand",1.9)}${word("Pakistan’s",2.3)}${word("air.",2.8,"col")}</h1>${word("Next-hour PM2.5 forecasts for five cities.",3.4)}<button class="w" style="--d:1.6s">Explore Dashboard →</button>`;
+document.documentElement.append(intro);
+intro.querySelector("button").onclick=()=>{intro.style.opacity=0;setTimeout(()=>{intro.remove();fit()},500)};
+</script></body></html>
