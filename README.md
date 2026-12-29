@@ -39,14 +39,14 @@ MLflow history. Always run `python -m src...` from the project root.
 | `docs/DATASET.md` | Dataset columns, decisions and handover notes |
 | `docs/EXPERIMENTS.md` | MLflow screenshots and experiment evidence |
 
-## Data (Member 1)
+## Data 
 
 Each sample is the previous 24 hours with 16 features, and the target is the PM2.5 of
 the next hour. The data is split chronologically into train (130,778 samples),
 validation (21,300) and test (38,090). The scaler is fitted on training data only. See
 `docs/DATASET.md` for details.
 
-## Model and training (Member 2)
+## Model and training 
 
 An LSTM reads 24 hours of features, shape `(batch, 24, 16)`, and outputs the
 standardised next-hour PM2.5, shape `(batch, 1)`. Training uses Adam (learning rate
@@ -67,7 +67,7 @@ from src.model import load_checkpoint
 model, config = load_checkpoint("checkpoints/selected.pt")
 ```
 
-## Experiments and evaluation (Member 3)
+## Experiments and evaluation 
 
 `python -m src.run_experiments` trains nine models, changing one setting at a time from
 the baseline (hidden size 64, 2 layers, dropout 0.2, learning rate 0.001), with 15
@@ -114,7 +114,7 @@ high for every model because PM2.5 changes slowly from hour to hour. The test er
 lower than the validation error because the test period varies less, not because of
 leakage, since the test split was used only once.
 
-## API, integration and deployment (Member 4)
+## API, integration and deployment 
 
 TODO: Member 4 adds the API usage, the deployed web app link, deployment steps, test
 results and known limitations here.
