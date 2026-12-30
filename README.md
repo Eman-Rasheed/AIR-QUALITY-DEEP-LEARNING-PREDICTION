@@ -30,9 +30,9 @@ MLflow history. Always run `python -m src...` from the project root.
 
 | Path | Description |
 |---|---|
-| `src/data/` | Data preparation and sequences (Member 1) |
-| `src/model.py`, `src/train.py` | LSTM model and training with MLflow logging (Member 2) |
-| `src/run_experiments.py`, `src/evaluate.py` | Experiments and final evaluation (Member 3) |
+| `src/data/` | Data preparation and sequences  |
+| `src/model.py`, `src/train.py` | LSTM model and training with MLflow logging  |
+| `src/run_experiments.py`, `src/evaluate.py` | Experiments and final evaluation  |
 | `checkpoints/selected.pt` | Final selected model |
 | `data/processed/scaler.json` | Scaler for converting predictions back to µg/m³ |
 | `reports/` | Plots, comparison report and MLflow screenshots |
@@ -116,10 +116,9 @@ leakage, since the test split was used only once.
 
 ## API, integration and deployment 
 
-TODO: Member 4 adds the API usage, the deployed web app link, deployment steps, test
+TODO: adding the API usage, the deployed web app link, deployment steps, test
 results and known limitations here.
-
-For Member 4: load the model with `load_checkpoint("checkpoints/selected.pt")`. The
+ load the model with `load_checkpoint("checkpoints/selected.pt")`. The
 input is `(batch, 24, 16)` with features in the order of `src/data/config.py`, and the
 output is standardised PM2.5, converted back with `inverse_target` and
 `data/processed/scaler.json`. `make_inference_window` in `src/data/preprocessing.py`
